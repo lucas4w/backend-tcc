@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-(sfi510p2#q5!(!mm-=k(gd$-kk*y4y2w!)b-f7y3^_9l(jm8f
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['192.168.1.216', 'localhost']
 
 
 # Application definition
@@ -78,7 +78,7 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 
 DATABASES = {
     'default': {
-    'ENGINE': 'django.contrib.gis.db.backends.postgis',  
+    'ENGINE': 'django.contrib.gis.db.backends.postgis',
         'NAME': 'tcc-db',
         'USER': 'postgres',
         'PASSWORD': 'postgres',
