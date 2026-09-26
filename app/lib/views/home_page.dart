@@ -15,14 +15,11 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final UnidadeListController controller = UnidadeListController();
   final ScrollController scrollController = ScrollController();
-
   Position? _posicaoAtual;
 
   @override
   void initState() {
     super.initState();
-
-    // Escuta o controller pra rebuildar a tela quando o estado dele mudar
     controller.addListener(_onControllerChanged);
 
     scrollController.addListener(() {
@@ -30,7 +27,10 @@ class _HomePageState extends State<HomePage> {
               scrollController.position.maxScrollExtent - 200 &&
           !controller.isLoading &&
           controller.hasMore) {
-        controller.loadMore();
+        controller.loadMore(
+          lat: _posicaoAtual?.latitude,
+          lng: _posicaoAtual?.longitude,
+        );
       }
     });
 
@@ -39,11 +39,11 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _iniciar() async {
     await _obterLocalizacao();
+    final lat = _posicaoAtual?.latitude;
+    final lng = _posicaoAtual?.longitude;
 
-    controller.loadMore(
-      lat: _posicaoAtual?.latitude,
-      lng: _posicaoAtual?.longitude,
-    );
+    await controller.loadFavoritos(lat, lng);
+    await controller.loadMore(lat: lat, lng: lng);
   }
 
   Future<void> _obterLocalizacao() async {
@@ -65,7 +65,6 @@ class _HomePageState extends State<HomePage> {
           accuracy: LocationAccuracy.high,
         ),
       );
-
       _posicaoAtual = position;
     } catch (e) {
       debugPrint('erro ao obter localização: $e');
@@ -85,13 +84,13 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Projeto TCC'), centerTitle: true),
+      appBar: AppBar(title: const Text('Projeto TCC'), centerTitle: true),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           const SearchBarWidget(),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Divider(thickness: 1.2, color: AppPallete.borderColor, height: 20),
           Expanded(
             child: Padding(
@@ -101,13 +100,14 @@ class _HomePageState extends State<HomePage> {
               ),
               child: Column(
                 children: [
-                  Align(
+                  const Align(
                     alignment: Alignment.centerLeft,
                     child: Text("Unidades próximas a você"),
                   ),
                   const SizedBox(height: 8),
                   Expanded(
                     child: ListView.builder(
+                      controller: scrollController,
                       itemCount:
                           controller.unidades.length +
                           (controller.hasMore ? 1 : 0),
@@ -118,10 +118,15 @@ class _HomePageState extends State<HomePage> {
                             child: Center(child: CircularProgressIndicator()),
                           );
                         }
+
                         final unidade = controller.unidades[index];
                         return Container(
+                          key: ValueKey(unidade.id),
                           padding: const EdgeInsets.only(bottom: 12.0),
-                          child: UnidadeCardWidget(unidade: unidade),
+                          child: UnidadeCardWidget(
+                            controller: controller,
+                            unidade: unidade,
+                          ),
                         );
                       },
                     ),

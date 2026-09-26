@@ -15,7 +15,7 @@ class UnidadeService {
         'unidades/',
         queryParameters: {
           'cursor': ?cursor,
-          'limit': 20,
+          'limit': 9,
           'lat': ?lat,
           'lon': ?lng,
         },
@@ -35,6 +35,27 @@ class UnidadeService {
       };
     } on DioException catch (e) {
       throw Exception('erro ao carregar unidades: ${e.message}');
+    }
+  }
+
+  static Future<List<Unidade>> buscarFavoritos({
+    double? lat,
+    double? lng,
+    required List<String> ids,
+  }) async {
+    try {
+      final response = await _dio.get(
+        'unidades/favoritos/',
+        queryParameters: {'lat': ?lat, 'lon': ?lng, 'ids': ids.join(',')},
+      );
+      final List<dynamic> data = response.data['unidades'];
+      final List<Unidade> unidades = data
+          .map((json) => Unidade.fromJson(json))
+          .toList();
+
+      return unidades;
+    } on DioException catch (e) {
+      throw Exception('erro ao carregar favoritos: ${e.message}');
     }
   }
 }
